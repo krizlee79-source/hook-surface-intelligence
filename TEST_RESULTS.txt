@@ -1,0 +1,13 @@
+Hook Surface Intelligence — test run 2026-12-15T13:49:45Z
+Command: python3 -m unittest discover -s tests -v
+test_hooks_and_process (test_scanner.Tests.test_hooks_and_process) ... ok
+test_html (test_scanner.Tests.test_html) ... ok
+test_invalid_json (test_scanner.Tests.test_invalid_json) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.055s
+
+OK
+
+Sample scan: python3 hsi/scanner.py --root examples/sample_plugin --out /tmp/hsi-sample
+Result: 3 files, 1 manifest, 2 hook entries (SessionStart, PreToolUse), 1 high finding — matches README example.

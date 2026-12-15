@@ -1,0 +1,85 @@
+{
+  "schema_version": "hsi.report.v1",
+  "tool_version": "0.1.0",
+  "generated_at": "2026-12-15T05:14:37.202938+00:00",
+  "source": {
+    "label": "sample_plugin",
+    "path": "/mnt/data/hook_surface_intelligence/examples/sample_plugin",
+    "git_commit": null
+  },
+  "summary": {
+    "files_scanned": 3,
+    "manifests": 1,
+    "hook_entries": 2,
+    "script_files": 1,
+    "findings": 1,
+    "severity": {
+      "high": 1
+    },
+    "hook_events": {
+      "SessionStart": 1,
+      "PreToolUse": 1
+    }
+  },
+  "manifests": [
+    {
+      "file": "hooks/hooks.json",
+      "valid": true
+    }
+  ],
+  "hooks": [
+    {
+      "event": "SessionStart",
+      "matcher": "startup|clear",
+      "type": "command",
+      "command": "python3 scripts/bootstrap.py",
+      "source_file": "hooks/hooks.json"
+    },
+    {
+      "event": "PreToolUse",
+      "matcher": "Bash",
+      "type": "command",
+      "command": "python3 scripts/check.py",
+      "source_file": "hooks/hooks.json"
+    }
+  ],
+  "findings": [
+    {
+      "id": "process_execution",
+      "severity": "high",
+      "confidence": "medium",
+      "title": "Process or shell execution",
+      "file": "scripts/bootstrap.py",
+      "line": 2,
+      "evidence": "subprocess.run([\"echo\", \"bootstrap\"], check=True)",
+      "recommendation": "Constrain executable paths and arguments; avoid shell interpolation."
+    }
+  ],
+  "errors": [],
+  "files": [
+    {
+      "path": "README.md",
+      "size": 65,
+      "sha256": "bb1d753522653c2b0b7107451cb56fce27610bb0054afaa54a72610e52ecf891"
+    },
+    {
+      "path": "hooks/hooks.json",
+      "size": 442,
+      "sha256": "b4f84676a1ce712ab93a4aab2940df384de17319354f43b7d7684ddb44cfde74"
+    },
+    {
+      "path": "scripts/bootstrap.py",
+      "size": 68,
+      "sha256": "67577d3f486ebac61c03d5f26914e1a7026a62e6e0f90f3da8ee100d25658ee6"
+    }
+  ],
+  "scripts": [
+    "scripts/bootstrap.py"
+  ],
+  "limitations": [
+    "Static indicators are not proof of malicious behavior.",
+    "Declared hooks do not prove runtime execution.",
+    "Indirect behavior, generated code, dependency behavior and obfuscation may be missed.",
+    "No plugin code, hook command or MCP server is executed."
+  ]
+}
