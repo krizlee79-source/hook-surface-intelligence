@@ -3,6 +3,8 @@
 **Read-only static scanner for Claude Code plugins, MCP configurations, and
 AI-agent repositories. Map the hook surface before you install.**
 
+Created by Christian Rubin, under the mosaic⁹ evaluation discipline.
+
 Agent plugins can declare hooks that run shell commands on events like
 `SessionStart`, `PreToolUse`, and `PostToolUse` — in every session, on every
 tool call. HSI reads the source and tells you exactly what a plugin *declares*
