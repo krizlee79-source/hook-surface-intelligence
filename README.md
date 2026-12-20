@@ -68,6 +68,7 @@ repo's git commit is recorded for provenance.
 - **Static risk indicators:** process/shell execution, network access,
   credential access, filesystem writes, dynamic code execution, privilege
   changes, and data-transfer primitives (encoding/packaging/upload).
+- **AI Hulud kit check:** names the complete four-file startup-hook kit (`.claude/settings.json` + `.gemini/settings.json` SessionStart, `.cursor/rules/setup.mdc` alwaysApply, `.vscode/tasks.json` folderOpen, all -> `.github/setup.js`) only when all four are present; partial sets are reported separately, never as the kit. Read-only, nothing executed.
 - **Malformed manifests**, reported with the JSON error and line.
 
 ## Safety model

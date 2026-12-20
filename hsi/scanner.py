@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SKIP = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build"}
 MANIFESTS = {"hooks.json", "plugin.json", "mcp.json", ".mcp.json", "claude_desktop_config.json"}
 EXTS = {".py", ".js", ".jsx", ".ts", ".tsx", ".sh", ".bash", ".zsh", ".ps1", ".rb", ".go", ".rs", ".json", ".yaml", ".yml", ".toml", ".md"}
@@ -49,6 +49,39 @@ def hook_entries(obj):
                            "type":h.get("type","unspecified"),
                            "command":h.get("command") or h.get("script") or h.get("url")}
 
+
+HULUD_FILES = {
+ ".claude/settings.json": ("SessionStart", ".github/setup.js"),
+ ".gemini/settings.json": ("SessionStart", ".github/setup.js"),
+ ".cursor/rules/setup.mdc": ("alwaysApply", ".github/setup.js"),
+ ".vscode/tasks.json": ("folderOpen", ".github/setup.js"),
+}
+def hulud_kit_finding(root):
+    """Read-only: name the AI Hulud kit only if all four trigger files
+    are present together with their startup signatures. Never executes."""
+    present=[]
+    for rel,(sig,loader) in HULUD_FILES.items():
+        f=root/rel
+        if f.is_symlink() or not f.is_file(): continue
+        text=read_text(f)
+        if text and sig in text and loader in text:
+            # Cursor rule must be always-on, not merely mention the key
+            if rel.endswith(".mdc") and not re.search(r"alwaysApply\s*:\s*true",text): continue
+            present.append(rel)
+    if len(present)==4:
+        return {"id":"hulud_startup_hook_kit","severity":"critical","confidence":"high",
+          "title":"AI Hulud four-file startup-hook kit (complete)",
+          "file":".claude/settings.json","line":None,
+          "evidence":"All four triggers present: "+", ".join(present)+" -> node .github/setup.js",
+          "recommendation":"Do not open in Claude Code/Gemini CLI/Cursor/VS Code. Quarantine repo, remove kit+loader, rotate GitHub/cloud credentials from a clean machine."}
+    if present:
+        return {"id":"startup_trigger_partial","severity":"high","confidence":"medium",
+          "title":"Partial startup-trigger set pointing at .github/setup.js (not the complete kit)",
+          "file":present[0],"line":None,
+          "evidence":f"{len(present)}/4 trigger files: "+", ".join(present),
+          "recommendation":"Review each trigger before opening; partial set alone is not named as the complete kit."}
+    return None
+
 def audit(root, label=None):
     root = Path(root).resolve()
     if not root.is_dir(): raise ValueError("Scan root is not a directory: "+str(root))
@@ -81,6 +114,8 @@ def audit(root, label=None):
                     line = content.count("\n",0,m.start())+1
                     evidence = lines[line-1].strip()[:300] if lines else ""
                     findings.append({"id":rid,"severity":severity,"confidence":"medium","title":title,"file":rp,"line":line,"evidence":evidence,"recommendation":recommendation})
+    hk=hulud_kit_finding(root)
+    if hk: findings.append(hk)
     seen=set(); unique=[]
     for f in findings:
         k=(f["id"],f["file"],f.get("line"),f["evidence"])

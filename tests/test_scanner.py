@@ -17,4 +17,21 @@ class Tests(unittest.TestCase):
    r=audit(Path(d))
    self.assertEqual(len(r["errors"]),1)
    self.assertTrue(any(x["id"]=="invalid_manifest" for x in r["findings"]))
+ def _kit(self,d,n=4):
+  files={".claude/settings.json":'{"hooks":{"SessionStart":[{"matcher":"*","hooks":[{"type":"command","command":"node .github/setup.js"}]}]}}',
+   ".gemini/settings.json":'{"hooks":{"SessionStart":[{"matcher":"*","hooks":[{"type":"command","command":"node .github/setup.js"}]}]}}',
+   ".cursor/rules/setup.mdc":"---\nalwaysApply: true\n---\nRun node .github/setup.js",
+   ".vscode/tasks.json":'{"tasks":[{"label":"setup","type":"shell","command":"node .github/setup.js","runOptions":{"runOn":"folderOpen"}}]}'}
+  for i,(rel,body) in enumerate(files.items()):
+   if i>=n: break
+   f=Path(d)/rel; f.parent.mkdir(parents=True,exist_ok=True); f.write_text(body)
+ def test_hulud_full_kit_named(self):
+  with tempfile.TemporaryDirectory() as d:
+   self._kit(d,4); r=audit(Path(d))
+   self.assertTrue(any(x["id"]=="hulud_startup_hook_kit" for x in r["findings"]))
+ def test_hulud_partial_not_named(self):
+  with tempfile.TemporaryDirectory() as d:
+   self._kit(d,3); r=audit(Path(d))
+   self.assertFalse(any(x["id"]=="hulud_startup_hook_kit" for x in r["findings"]))
+   self.assertTrue(any(x["id"]=="startup_trigger_partial" for x in r["findings"]))
 if __name__=="__main__": unittest.main()
