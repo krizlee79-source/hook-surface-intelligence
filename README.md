@@ -92,9 +92,9 @@ python3 -m unittest discover -s tests -v
 See [TEST_RESULTS.txt](TEST_RESULTS.txt) for the latest recorded run and
 [SAMPLE_RUN.txt](SAMPLE_RUN.txt) for a captured sample scan.
 
-## Part of MOSAIX
+## Part of mosaic⁹
 
-Built under the [MOSAIX](https://github.com/krizlee79-source/mosaix)
+Built under the [mosaic⁹](https://github.com/krizlee79-source/mosaix)
 evaluation discipline: *I sell the catch, not the shine.* The judgment
 architecture behind it lives in
 [mosaix-soul](https://github.com/krizlee79-source/mosaix-soul).
